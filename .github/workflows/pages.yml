@@ -1,0 +1,44 @@
+name: Publish reviewed static portfolio
+on:
+  workflow_dispatch:
+    inputs:
+      approved:
+        description: I reviewed the release content in both languages for public access
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: inputs.approved && github.ref == 'refs/heads/main' && github.repository == 'henryhoanglongnguyen/henryhoanglongnguyen.github.io'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run lint && npm test
+      - name: Render only the approved portfolio
+        env:
+          PORTFOLIO_RELEASE_JSON: ${{ secrets.PORTFOLIO_RELEASE_JSON }}
+        run: node scripts/build.mjs release
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: dist
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v5.0.1

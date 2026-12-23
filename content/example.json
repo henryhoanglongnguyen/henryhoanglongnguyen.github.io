@@ -1,0 +1,95 @@
+{
+  "brand": "EX",
+  "sections": [
+    {
+      "id": "home",
+      "kind": "hero",
+      "en": {
+        "title": "Example Test Name",
+        "subtitle": "Test",
+        "text": "Test description",
+        "fields": {
+          "Location": "Example City"
+        }
+      },
+      "vi": {
+        "title": "Mẫu Tiếng Việt",
+        "subtitle": "Phân tích dữ liệu",
+        "text": "Học máy và phân tích dữ liệu.",
+        "fields": {
+          "Location": "Thành phố mẫu"
+        }
+      }
+    },
+    {
+      "id": "about",
+      "kind": "about",
+      "en": {
+        "title": "About Me",
+        "text": "This is a sample portfolio. Replace this example with your own introduction."
+      },
+      "vi": {
+        "title": "Giới thiệu",
+        "text": "Đây là trang mẫu. Bạn có thể thay phần này bằng lời giới thiệu của mình."
+      }
+    },
+    {
+      "id": "project",
+      "kind": "project",
+      "en": {
+        "title": "Example project",
+        "subtitle": "2026",
+        "text": "Describe the problem and the result."
+      },
+      "vi": {
+        "title": "Dự án mẫu",
+        "subtitle": "2026",
+        "text": "Mô tả bài toán và kết quả."
+      }
+    },
+    {
+      "id": "study",
+      "kind": "project",
+      "en": {
+        "title": "Sample study",
+        "text": "Open the case study to see an example workflow.",
+        "fields": {
+          "Workflow": "Input → Processing → Result\nSource -> Target",
+          "Evaluation": "Sample data"
+        }
+      },
+      "vi": {
+        "title": "Dự án thử nghiệm",
+        "text": "Mở phân tích dự án để xem quy trình.",
+        "fields": {
+          "Workflow": "Đầu vào → Quy trình xử lý → Kết quả\nNguồn -> Đích",
+          "Evaluation": "Dữ liệu mẫu"
+        }
+      }
+    },
+    {
+      "id": "research",
+      "kind": "research",
+      "en": {
+        "title": "Research example",
+        "text": "Describe the question and your contribution."
+      },
+      "vi": {
+        "title": "Nghiên cứu mẫu",
+        "text": "Mô tả câu hỏi và phần đóng góp."
+      }
+    },
+    {
+      "id": "contact",
+      "kind": "contact",
+      "en": {
+        "title": "Email",
+        "url": "mailto:hello@example.org"
+      },
+      "vi": {
+        "title": "Email",
+        "url": "mailto:hello@example.org"
+      }
+    }
+  ]
+}
