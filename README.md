@@ -2,7 +2,7 @@
 
 **[Open the live portfolio ↗](https://henryhoanglongnguyen.github.io/)** · [About Me](https://henryhoanglongnguyen.github.io/#about) · [Research](https://henryhoanglongnguyen.github.io/#research) · [Experience](https://henryhoanglongnguyen.github.io/#experience) · [Education](https://henryhoanglongnguyen.github.io/#education)
 
-Explore applied machine learning projects in lending, e-commerce and data analysis. The site opens in English. Select **VI** in the header to read it in Vietnamese.
+Explore applied machine learning projects in lending, e-commerce and data analysis. The site opens in English. Select **VI** in the header to read it in Vietnamese. Use **View CV** or **Download CV** in the profile to open or save the PDF.
 
 ## Selected projects
 
@@ -21,4 +21,4 @@ Select **Case study** under each project for the workflow, evaluation method and
 
 ## About this repository
 
-The portfolio is a standalone HTML page served by GitHub Pages. The repository contains the site generator and sample data. [Development guide](DEVELOPMENT.md) covers local previews, tests and publishing.
+GitHub Pages serves the portfolio and its optional CV. The repository contains the site generator and sample data. The [development guide](DEVELOPMENT.md) covers local previews, tests and publishing.

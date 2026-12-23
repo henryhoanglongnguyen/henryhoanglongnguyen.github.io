@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { render, renderRelease } from "../scripts/build.mjs";
+import { Buffer } from "node:buffer";
+import { createHash } from "node:crypto";
+import { render, renderRelease, releaseCV } from "../scripts/build.mjs";
 
 function example() {
   return JSON.parse(readFileSync("content/example.json", "utf8"));
@@ -49,6 +51,29 @@ test("CV links appear only when supplied separately", () => {
   assert.match(html, /download="CV.pdf"/);
   assert.match(html, /View CV/);
   assert.doesNotMatch(render(example()), /download="CV.pdf"/);
+});
+test("public CV requires explicit approval and all three matching parts", () => {
+  const pdf = Buffer.from("%PDF-1.7\nsample\n%%EOF");
+  const digest = createHash("sha256").update(pdf).digest("hex");
+  const data = digest + ":" + pdf.toString("base64");
+  const env = {
+    PORTFOLIO_CV_1: data.slice(0, 30),
+    PORTFOLIO_CV_2: data.slice(30, 60),
+    PORTFOLIO_CV_3: data.slice(60),
+  };
+  assert.equal(releaseCV(env), null);
+  env.INCLUDE_CV = "true";
+  assert.deepEqual(releaseCV(env), pdf);
+  assert.throws(() => releaseCV({ ...env, PORTFOLIO_CV_3: "" }));
+  assert.throws(() => releaseCV({ ...env, PORTFOLIO_CV_2: "x" }));
+  const payload = JSON.stringify(example());
+  assert.doesNotMatch(renderRelease(payload), /CV\.pdf/);
+  const html = renderRelease(payload, true);
+  assert.equal(html.match(/href="\/CV\.pdf"/g)?.length, 6);
+  assert.equal(html.match(/download="CV\.pdf"/g)?.length, 2);
+  assert.match(html, /Xem CV/);
+  assert.match(html, /Tải CV/);
+  assert.doesNotMatch(html, /file:\/\/|data:application\/pdf/);
 });
 test("production requires explicit input, rejects local paths, and keeps errors generic", () => {
   assert.throws(() => renderRelease(""), /Missing reviewed/);

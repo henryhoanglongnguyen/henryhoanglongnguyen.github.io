@@ -51,7 +51,15 @@ The target is [GitHub User Pages](https://henryhoanglongnguyen.github.io/) at th
 1. Review the two translations, external links and optional images. Prepare a JSON file locally containing only the material approved for the website. Everything in the rendered page can be read by visitors. Never commit a real profile or a PDF.
 2. Run the checks. Supply the reviewed JSON as the GitHub Actions repository secret named `PORTFOLIO_RELEASE_JSON`. For example, use the authenticated GitHub CLI with standard input redirected from the reviewed file. Keep personal information out of command arguments and workflow inputs.
 3. Select GitHub Actions as the Pages source. Run **Publish reviewed static portfolio** on `main` and confirm the review. The workflow passes the JSON only to the rendering step. It fails if the secret is absent or invalid. The rendered file is published through a Pages artifact with a one-day retention period.
-4. Verify the live site, then remove the temporary release secret. Recreate it from reviewed content for the next release. Updating the README does not trigger a deployment.
+4. Verify the live site, then remove all temporary release secrets. Recreate them from reviewed content for the next release. Updating the README does not trigger a deployment.
+
+### Optional public CV
+
+The default release omits both the CV and its links. To include it, review the entire PDF, including metadata, embedded files and contact details. Anyone can download and redistribute the published file. Removing the secrets later does not unpublish it.
+
+Before dispatch, join the lowercase SHA-256 hex digest of the approved PDF, a literal colon and its single-line standard Base64 encoding. Split this string into three consecutive, nonempty parts of roughly equal size, each at most 48,000 characters. Store them in order as temporary Actions secrets named `PORTFOLIO_CV_1`, `PORTFOLIO_CV_2` and `PORTFOLIO_CV_3`. This supports up to 107,949 PDF bytes. Keep these values out of logs and command arguments.
+
+Enable **include_cv** for that run. The build checks the digest and PDF markers before writing `/CV.pdf` alongside the HTML. Verify the downloaded file against the original digest. To withdraw the CV from the current site, publish again with **include_cv** turned off. Previously downloaded copies may remain available.
 
 ## Source map
 

@@ -7,6 +7,11 @@ on:
         type: boolean
         required: true
         default: false
+      include_cv:
+        description: Publish the reviewed PDF for anyone to view and download
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -28,6 +33,10 @@ jobs:
       - name: Render only the approved portfolio
         env:
           PORTFOLIO_RELEASE_JSON: ${{ secrets.PORTFOLIO_RELEASE_JSON }}
+          INCLUDE_CV: ${{ inputs.include_cv }}
+          PORTFOLIO_CV_1: ${{ inputs.include_cv && secrets.PORTFOLIO_CV_1 || '' }}
+          PORTFOLIO_CV_2: ${{ inputs.include_cv && secrets.PORTFOLIO_CV_2 || '' }}
+          PORTFOLIO_CV_3: ${{ inputs.include_cv && secrets.PORTFOLIO_CV_3 || '' }}
         run: node scripts/build.mjs release
       - uses: actions/upload-pages-artifact@v5.0.1
         with:

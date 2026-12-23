@@ -1,4 +1,11 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  rmSync,
+} from "node:fs";
+import { Buffer } from "node:buffer";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { createElement } from "react";
@@ -67,31 +74,58 @@ export function render(site, cv = "") {
   return text("index.html").replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
 }
 
-export function renderRelease(payload) {
+export function renderRelease(payload, includeCV = false) {
   if (!payload) throw Error("Missing reviewed portfolio content");
   // Never pass input or parser errors containing profile fields to the CI log.
   try {
-    const html = render(JSON.parse(payload));
+    const site = JSON.parse(payload);
     if (
-      /file:\/\/|\.sqlite\b|\.pdf\b|data:application\/pdf|[A-Z]:\\/i.test(html)
+      /file:\/\/|\.sqlite\b|\.pdf\b|data:application\/pdf|[A-Z]:\\\\/i.test(
+        JSON.stringify(site),
+      )
     ) {
       throw Error();
     }
-    return html;
+    return render(site, includeCV ? "/CV.pdf" : "");
   } catch {
     throw Error("Release validation failed. Check the reviewed input locally.");
   }
 }
 
+// Only a separately approved, complete PDF can enable public CV links.
+export function releaseCV(env) {
+  if (env.INCLUDE_CV !== "true") return null;
+  const parts = [env.PORTFOLIO_CV_1, env.PORTFOLIO_CV_2, env.PORTFOLIO_CV_3];
+  const combined = parts.join("");
+  const encoded = combined.slice(65);
+  const bytes = Buffer.from(encoded, "base64");
+  if (
+    parts.some((part) => !part || part.length > 48000) ||
+    bytes.toString("base64") !== encoded ||
+    bytes.subarray(0, 5).toString() !== "%PDF-" ||
+    !bytes.subarray(-1024).includes("%%EOF") ||
+    createHash("sha256").update(bytes).digest("hex") + ":" !==
+      combined.slice(0, 65)
+  ) {
+    throw Error("Missing or invalid reviewed CV.");
+  }
+  return bytes;
+}
+
 export function build(mode) {
+  const cvPath = "dist/CV.pdf";
   if (mode === "release") {
-    const html = renderRelease(process.env.PORTFOLIO_RELEASE_JSON);
+    const cv = releaseCV(process.env);
+    const html = renderRelease(process.env.PORTFOLIO_RELEASE_JSON, !!cv);
     mkdirSync("dist", { recursive: true });
+    if (cv) writeFileSync(cvPath, cv);
+    else rmSync(cvPath, { force: true });
     writeFileSync("dist/index.html", html);
     console.log("Built reviewed static portfolio.");
     return;
   }
   const preview = mode === "preview";
+  if (!preview) rmSync(cvPath, { force: true });
   const personal = preview && existsSync("private/portfolio.json");
   const source = personal ? "private/portfolio.json" : "content/example.json";
   const file = personal ? localCV() : "";
